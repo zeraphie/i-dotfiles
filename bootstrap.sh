@@ -474,8 +474,8 @@ setup_linux() {
 setup_windows() {
     header "Windows (Git Bash) setup"
 
-    warn "On Windows, package installs require winget (run as Administrator in PowerShell)."
-    warn "Skipping package installs — run install.ps1 in an admin PowerShell if needed."
+    warn "On Windows, only Mise is installed here (with winget, no admin needed)."
+    warn "Other package installs are skipped — run install.ps1 in an admin PowerShell if needed."
     echo
 
     # Wire up ~/.bashrc to source the windows bash config
@@ -495,6 +495,8 @@ setup_windows() {
     make_link "$DOTFILES/git/.gitconfig" "$HOME/.gitconfig" \
         || warn "Could not symlink .gitconfig — run install.ps1 as Admin to create symlinks"
 
+    setup_windows_mise
+
     echo
     success "Git Bash wired up!"
     warn "For full symlink support and package installs, open an admin PowerShell and run:"
@@ -502,6 +504,48 @@ setup_windows() {
     echo
     warn "For the best experience on Windows, install Windows Terminal from the Microsoft Store"
     warn "and import the settings from: $DOTFILES/windows-terminal/settings.json"
+}
+
+# Mise on Windows: install with winget, put its shims on the user Path, and
+# link the global config. Shims, not `mise activate`, because they work in
+# every Windows program, including non-interactive shells and editors.
+setup_windows_mise() {
+    header "Mise"
+
+    if has mise; then
+        success "Mise already installed"
+    elif has winget; then
+        info "Installing Mise..."
+        winget install --exact --id jdx.mise --silent \
+            --accept-package-agreements --accept-source-agreements
+        # winget links mise.exe here, but this shell started before it existed
+        export PATH="$PATH:$(cygpath "$LOCALAPPDATA")/Microsoft/WinGet/Links"
+        success "Mise installed"
+    else
+        warn "winget not found — install Mise by hand: https://mise.jdx.dev/installing-mise.html"
+    fi
+
+    # Idempotent: adds the shims folder to the user Path only if it is missing
+    powershell.exe -NoProfile -Command '
+        $shims = Join-Path $env:LOCALAPPDATA "mise\shims"
+        $path = [Environment]::GetEnvironmentVariable("Path", "User")
+        if (($path -split ";") -notcontains $shims) {
+            $new = (($path.TrimEnd(";"), $shims) | Where-Object { $_ }) -join ";"
+            [Environment]::SetEnvironmentVariable("Path", $new, "User")
+        }' \
+        && success "Mise shims on the user Path" \
+        || warn "Could not add %LOCALAPPDATA%\\mise\\shims to the user Path — add it by hand"
+    export PATH="$PATH:$(cygpath "$LOCALAPPDATA")/mise/shims"
+
+    mkdir -p "$HOME/.config/mise"
+    make_link "$DOTFILES/mise/config.toml" "$HOME/.config/mise/config.toml" \
+        || warn "Could not symlink mise config — run install.ps1 as Admin to create symlinks"
+
+    if has mise; then
+        info "Installing mise runtimes..."
+        mise install
+        success "Mise runtimes installed"
+    fi
 }
 
 # ── Verify ────────────────────────────────────────────────────────────────────
@@ -514,7 +558,7 @@ verify_install() {
             tools=(fish starship mise git just bun claude)
             ;;
         windows)
-            tools=(starship git bun)
+            tools=(starship git mise bun)
             ;;
     esac
 
