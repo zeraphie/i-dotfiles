@@ -1,0 +1,5 @@
+# LF everywhere, whatever the OS or core.autocrlf
+* text=auto eol=lf
+
+# Binary
+*.ttf binary
