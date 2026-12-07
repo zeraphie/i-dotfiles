@@ -34,7 +34,7 @@ alias bi='bun install'
 alias ba='bun add'
 alias bad='bun add -d'
 alias br='bun run'
-alias bx='bunx'
+alias bx='bun x'
 
 # ── Just ──────────────────────────────────────────────────────────────────────
 alias j='just'

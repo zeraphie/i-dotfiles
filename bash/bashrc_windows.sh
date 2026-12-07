@@ -9,6 +9,12 @@ export PATH="$PATH:/c/Program Files/starship/bin"
 export PATH="$PATH:/c/Program Files/GitHub CLI"
 export PATH="$PATH:$HOME/Documents/Development/i-dotfiles/bin"
 
+# Bun (mirrors fish/config.fish — see § Bun there)
+if [ -d "$HOME/.bun/bin" ]; then
+    export PATH="$PATH:$HOME/.bun/bin"
+    export BUN_INSTALL="$HOME/.bun"
+fi
+
 # ── Starship prompt ───────────────────────────────────────────────────────────
 export STARSHIP_CONFIG="$HOME/.config/starship.toml"
 if command -v starship &>/dev/null; then
@@ -67,7 +73,7 @@ alias bi='bun install'
 alias ba='bun add'
 alias bad='bun add -d'
 alias br='bun run'
-alias bx='bunx'
+alias bx='bun x'
 
 # ── Just ──────────────────────────────────────────────────────────────────────
 alias j='just'
