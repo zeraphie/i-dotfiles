@@ -77,6 +77,17 @@ alias jl='just --list'
 alias m='mise'
 alias mu='mise use'
 
+# Put the tools a folder's mise.toml pins at the front of PATH, so the system Node in
+# Program Files, which Windows puts first, never wins over a project's pin. A shell with
+# no prompt never runs mise's prompt hook, so it takes the shims, which pick per folder.
+if command -v mise &>/dev/null; then
+    if [[ $- == *i* ]]; then
+        eval "$(mise activate bash)"
+    else
+        eval "$(mise activate bash --shims)"
+    fi
+fi
+
 # ── Dotfiles ──────────────────────────────────────────────────────────────────
 export DOTFILES="$HOME/Documents/Development/i-dotfiles"
 
