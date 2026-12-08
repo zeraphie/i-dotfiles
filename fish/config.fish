@@ -82,7 +82,11 @@ end
 # Mise replaces nvm, pyenv, rbenv, rustup, etc.
 # https://mise.jdx.dev/
 if command -q mise
-    mise activate fish | source
+    if status is-interactive
+        mise activate fish | source
+    else
+        mise activate fish --shims | source
+    end
 end
 
 # ── nvm.fish ──────────────────────────────────────────────────────────────────

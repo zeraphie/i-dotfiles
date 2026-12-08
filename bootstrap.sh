@@ -175,23 +175,6 @@ setup_macos() {
         success "Ghostty already installed"
     fi
 
-    # Bun
-    if ! has bun; then
-        info "Installing Bun..."
-        curl -fsSL https://bun.sh/install | bash
-        success "Bun installed"
-    else
-        success "Bun already installed"
-    fi
-
-    # Mise runtimes
-    if has mise; then
-        info "Installing mise runtimes..."
-        export PATH="$HOME/.local/bin:$PATH"
-        mise install
-        success "Mise runtimes installed"
-    fi
-
     # Fisher — Fish plugin manager (https://github.com/jorgebucaran/fisher)
     # nvm.fish — native Fish rewrite of nvm; reads .nvmrc from work repos
     # (https://github.com/jorgebucaran/nvm.fish)
@@ -271,6 +254,14 @@ setup_macos() {
         [[ -f "$fn" ]] || continue
         make_link "$fn" "$HOME/.config/fish/functions/$(basename "$fn")"
     done
+
+    # Mise runtimes
+    if has mise; then
+        info "Installing mise runtimes..."
+        export PATH="$HOME/.local/bin:$PATH"
+        mise install
+        success "Mise runtimes installed"
+    fi
 
     # Set Fish as default shell automatically if available
     if has fish; then
@@ -357,22 +348,6 @@ setup_linux() {
         success "git-extras already installed"
     fi
 
-    # Bun
-    if ! has bun; then
-        info "Installing Bun..."
-        curl -fsSL https://bun.sh/install | bash
-        success "Bun installed"
-    else
-        success "Bun already installed"
-    fi
-
-    # Mise runtimes
-    if has mise; then
-        info "Installing mise runtimes..."
-        mise install
-        success "Mise runtimes installed"
-    fi
-
     # Fisher — Fish plugin manager (https://github.com/jorgebucaran/fisher)
     # nvm.fish — native Fish rewrite of nvm; reads .nvmrc from work repos
     # (https://github.com/jorgebucaran/nvm.fish)
@@ -453,6 +428,13 @@ setup_linux() {
         [[ -f "$fn" ]] || continue
         make_link "$fn" "$HOME/.config/fish/functions/$(basename "$fn")"
     done
+
+    # Mise runtimes
+    if has mise; then
+        info "Installing mise runtimes..."
+        mise install
+        success "Mise runtimes installed"
+    fi
 
     # Set Fish as default shell automatically if available
     if has fish; then
